@@ -3,9 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mi Página Web | Portafolio</title>
+    <title>Mi Página Web | Inicio</title>
     <style>
-        /* Estilos generales */
         :root {
             --color-fondo: #0f172a;
             --color-tarjeta: #1e293b;
@@ -24,15 +23,14 @@
         body {
             background-color: var(--color-fondo);
             color: var(--color-texto);
-            line-height: 1.6;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
         }
 
-        /* Navegación */
         header {
             background-color: rgba(15, 23, 42, 0.9);
             padding: 1.5rem 2rem;
-            position: sticky;
-            top: 0;
             border-bottom: 1px solid #334155;
             display: flex;
             justify-content: space-between;
@@ -50,7 +48,6 @@
             color: var(--color-texto);
             text-decoration: none;
             margin-left: 1.5rem;
-            font-size: 0.95rem;
             transition: color 0.3s;
         }
 
@@ -58,92 +55,50 @@
             color: var(--color-acento);
         }
 
-        /* Contenedor principal */
         main {
-            max-width: 900px;
+            flex: 1;
+            max-width: 800px;
             margin: 0 auto;
-            padding: 3rem 1.5rem;
-        }
-
-        /* Sección Hero (Bienvenida) */
-        .hero {
+            padding: 4rem 1.5rem;
             text-align: center;
-            padding: 4rem 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
         }
 
-        .hero h1 {
+        h1 {
             font-size: 2.8rem;
             margin-bottom: 1rem;
         }
 
-        .hero p {
+        p {
             color: var(--color-secundario);
             font-size: 1.2rem;
             max-width: 600px;
-            margin: 0 auto 2rem;
+            margin-bottom: 2.5rem;
         }
 
-        .boton {
+        .boton-jugar {
             display: inline-block;
             background-color: var(--color-acento);
             color: #0f172a;
-            padding: 0.8rem 1.8rem;
-            border-radius: 6px;
+            padding: 1rem 2.2rem;
+            border-radius: 8px;
             text-decoration: none;
             font-weight: bold;
-            transition: opacity 0.3s;
+            font-size: 1.1rem;
+            transition: transform 0.2s, opacity 0.2s;
         }
 
-        .boton:hover {
-            opacity: 0.85;
+        .boton-jugar:hover {
+            transform: scale(1.05);
+            opacity: 0.9;
         }
 
-        /* Secciones y Tarjetas */
-        section {
-            margin-top: 4rem;
-        }
-
-        h2 {
-            font-size: 1.8rem;
-            margin-bottom: 1.5rem;
-            border-bottom: 2px solid var(--color-acento);
-            display: inline-block;
-            padding-bottom: 0.3rem;
-        }
-
-        .grid-proyectos {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-            gap: 1.5rem;
-        }
-
-        .tarjeta {
-            background-color: var(--color-tarjeta);
-            padding: 1.5rem;
-            border-radius: 8px;
-            border: 1px solid #334155;
-            transition: transform 0.2s;
-        }
-
-        .tarjeta:hover {
-            transform: translateY(-5px);
-        }
-
-        .tarjeta h3 {
-            margin-bottom: 0.5rem;
-            color: var(--color-acento);
-        }
-
-        .tarjeta p {
-            color: var(--color-secundario);
-            font-size: 0.95rem;
-        }
-
-        /* Pie de página */
         footer {
             text-align: center;
-            padding: 2rem;
-            margin-top: 4rem;
+            padding: 1.5rem;
             border-top: 1px solid #334155;
             color: var(--color-secundario);
             font-size: 0.9rem;
@@ -153,57 +108,28 @@
 <body>
 
     <header>
-        <a href="#" class="logo">MiSitio</a>
+        <a href="index.html" class="logo">MiSitio</a>
         <nav>
-            <a href="#sobre-mi">Sobre mí</a>
-            <a href="#proyectos">Proyectos</a>
-            <a href="#contacto">Contacto</a>
+            <a href="index.html">Inicio</a>
+            <!-- Enlace al archivo separado -->
+            <a href="juego.html">Jugar Snake</a>
         </nav>
     </header>
 
     <main>
-        <section class="hero">
-            <h1>Hola, soy [Tu Nombre]</h1>
-            <p>Bienvenido a mi página web alojada gratuitamente en GitHub Pages. Aquí comparto mis proyectos, ideas y trabajos.</p>
-            <a href="#proyectos" class="boton">Ver mis proyectos</a>
-        </section>
-
-        <section id="sobre-mi">
-            <h2>Sobre mí</h2>
-            <p style="color: var(--color-secundario);">
-                Aquí puedes escribir un breve párrafo sobre quién eres, qué estudias, qué te apasiona o qué habilidades tienes. Es tu carta de presentación en internet.
-            </p>
-        </section>
-
-        <section id="proyectos">
-            <h2>Proyectos</h2>
-            <div class="grid-proyectos">
-                <div class="tarjeta">
-                    <h3>Proyecto 1</h3>
-                    <p>Descripción breve de tu primer proyecto. Puedes explicar qué herramientas usaste o qué problema resuelve.</p>
-                </div>
-                <div class="tarjeta">
-                    <h3>Proyecto 2</h3>
-                    <p>Descripción breve de tu segundo proyecto. Ideal para mostrar trabajos escolares, diseños o código.</p>
-                </div>
-                <div class="tarjeta">
-                    <h3>Proyecto 3</h3>
-                    <p>Descripción breve de tu tercer proyecto. Puedes agregar enlaces si quieres que los visiten.</p>
-                </div>
-            </div>
-        </section>
-
-        <section id="contacto">
-            <h2>Contacto</h2>
-            <p style="color: var(--color-secundario);">
-                ¿Quieres ponerte en contacto conmigo? Escríbeme a: <strong>tuemail@ejemplo.com</strong>
-            </p>
-        </section>
+        <h1>Bienvenido a mi web</h1>
+        <p>Explora mis proyectos o entra directamente a probar el minijuego que programé en HTML5.</p>
+        
+        <!-- Botón que abre el otro archivo HTML -->
+        <a href="juego.html" class="boton-jugar">Jugar Ahora</a>
     </main>
 
     <footer>
-        <p>© 2026 [Tu Nombre] - Alojado en GitHub Pages</p>
+        <p>© 2026 - Alojado en GitHub Pages</p>
     </footer>
+
+</body>
+</html>
 
 </body>
 </html>
