@@ -2,8 +2,8 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Snake HTML5 | Arcade</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Snake HTML5 | Pantalla Completa</title>
     <style>
         :root {
             --color-fondo: #0f172a;
@@ -19,152 +19,162 @@
             padding: 0;
             box-sizing: border-box;
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            user-select: none;
         }
 
-        body {
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden; /* Elimina cualquier scroll */
             background-color: var(--color-fondo);
             color: var(--color-texto);
-            line-height: 1.6;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
         }
 
-        header {
-            background-color: rgba(15, 23, 42, 0.95);
-            padding: 1.2rem 2rem;
-            border-bottom: 1px solid #334155;
+        .contenedor-principal {
+            width: 100%;
+            height: 100%;
+            max-width: 600px;
+            padding: 1rem;
             display: flex;
+            flex-direction: column;
             justify-content: space-between;
             align-items: center;
         }
 
-        .volver {
-            color: var(--color-acento);
-            text-decoration: none;
-            font-weight: bold;
+        .barra-superior {
+            width: 100%;
             display: flex;
+            justify-content: space-between;
             align-items: center;
-            gap: 0.5rem;
-        }
-
-        .volver:hover {
-            text-decoration: underline;
-        }
-
-        main {
-            max-width: 800px;
-            margin: 0 auto;
-            padding: 2rem 1.5rem;
-            text-align: center;
-        }
-
-        .contenedor-juego {
+            padding: 0.5rem 1rem;
             background-color: var(--color-tarjeta);
-            padding: 1.5rem;
-            border-radius: 12px;
+            border-radius: 10px;
             border: 1px solid #334155;
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
-        }
-
-        .barra-info {
-            display: flex;
-            justify-content: space-between;
-            max-width: 400px;
-            margin: 0 auto 1rem;
-            font-size: 1.1rem;
             font-weight: bold;
+            font-size: 1.05rem;
         }
 
         .puntaje { color: var(--color-juego); }
+        .record { color: var(--color-acento); }
+
+        .btn-reiniciar {
+            background-color: var(--color-acento);
+            color: #0f172a;
+            border: none;
+            padding: 0.4rem 0.9rem;
+            border-radius: 6px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        .btn-reiniciar:hover {
+            opacity: 0.85;
+        }
+
+        .area-canvas {
+            flex: 1;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 0; /* Evita que el canvas desborde el contenedor flex */
+            margin: 0.8rem 0;
+        }
 
         canvas {
             background-color: #020617;
             border: 2px solid var(--color-acento);
-            border-radius: 6px;
-            display: block;
-            margin: 0 auto;
+            border-radius: 8px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
             max-width: 100%;
+            max-height: 100%;
+            aspect-ratio: 1 / 1;
+            outline: none;
         }
 
-        .boton {
-            background-color: var(--color-acento);
-            color: #0f172a;
-            padding: 0.6rem 1.4rem;
-            border: none;
-            border-radius: 6px;
-            font-weight: bold;
-            font-size: 1rem;
-            cursor: pointer;
-            margin-top: 1rem;
+        .ayuda-teclado {
+            color: var(--color-secundario);
+            font-size: 0.85rem;
+            text-align: center;
         }
 
-        .boton:hover { opacity: 0.85; }
-
+        /* Controles táctiles compactos para celulares */
         .controles-movil {
             display: none;
-            margin-top: 1rem;
-            gap: 0.5rem;
+            gap: 0.4rem;
             flex-direction: column;
             align-items: center;
+            margin-top: 0.5rem;
         }
 
-        .fila-botones { display: flex; gap: 0.5rem; }
+        .fila-botones {
+            display: flex;
+            gap: 0.4rem;
+        }
 
         .btn-dir {
             background-color: #334155;
             color: white;
-            border: none;
-            width: 50px;
-            height: 50px;
+            border: 1px solid #475569;
+            width: 48px;
+            height: 48px;
             border-radius: 8px;
             font-size: 1.2rem;
             cursor: pointer;
+            touch-action: manipulation;
+        }
+
+        .btn-dir:active {
+            background-color: var(--color-acento);
+            color: #0f172a;
         }
 
         @media (max-width: 600px) {
             .controles-movil { display: flex; }
+            .ayuda-teclado { display: none; }
         }
     </style>
 </head>
 <body>
 
-    <header>
-        <!-- Enlace para volver a la página principal -->
-        <a href="index.html" class="volver">← Volver al inicio</a>
-        <span style="color: var(--color-secundario); font-size: 0.9rem;">Modo Arcade</span>
-    </header>
+    <div class="contenedor-principal">
+        <div class="barra-superior">
+            <span>Puntaje: <span id="puntaje" class="puntaje">0</span></span>
+            <span>Récord: <span id="record" class="record">0</span></span>
+            <button class="btn-reiniciar" onclick="reiniciarJuego()">Reiniciar</button>
+        </div>
 
-    <main>
-        <h1 style="margin-bottom: 0.5rem;">Snake HTML5</h1>
-        <p style="color: var(--color-secundario); margin-bottom: 1.5rem;">Usa las flechas o WASD para moverte.</p>
+        <div class="area-canvas" id="areaCanvas">
+            <canvas id="juegoCanvas" tabindex="0"></canvas>
+        </div>
 
-        <div class="contenedor-juego">
-            <div class="barra-info">
-                <span>Puntaje: <span id="puntaje" class="puntaje">0</span></span>
-                <span>Récord: <span id="record" style="color: var(--color-acento);">0</span></span>
-            </div>
+        <p class="ayuda-teclado">Usa las flechas o WASD • Presiona Espacio para reiniciar al perder</p>
 
-            <canvas id="juegoCanvas" width="400" height="400"></canvas>
-
-            <button class="boton" onclick="reiniciarJuego()">Reiniciar Juego</button>
-
-            <div class="controles-movil">
-                <button class="btn-dir" onclick="cambiarDireccion('ARRIBA')">▲</button>
-                <div class="fila-botones">
-                    <button class="btn-dir" onclick="cambiarDireccion('IZQUIERDA')">◄</button>
-                    <button class="btn-dir" onclick="cambiarDireccion('ABAJO')">▼</button>
-                    <button class="btn-dir" onclick="cambiarDireccion('DERECHA')">►</button>
-                </div>
+        <div class="controles-movil">
+            <button class="btn-dir" ontouchstart="cambiarDireccion('ARRIBA')" onclick="cambiarDireccion('ARRIBA')">▲</button>
+            <div class="fila-botones">
+                <button class="btn-dir" ontouchstart="cambiarDireccion('IZQUIERDA')" onclick="cambiarDireccion('IZQUIERDA')">◄</button>
+                <button class="btn-dir" ontouchstart="cambiarDireccion('ABAJO')" onclick="cambiarDireccion('ABAJO')">▼</button>
+                <button class="btn-dir" ontouchstart="cambiarDireccion('DERECHA')" onclick="cambiarDireccion('DERECHA')">►</button>
             </div>
         </div>
-    </main>
+    </div>
 
     <script>
         const canvas = document.getElementById("juegoCanvas");
+        const areaCanvas = document.getElementById("areaCanvas");
         const ctx = canvas.getContext("2d");
         const elementoPuntaje = document.getElementById("puntaje");
         const elementoRecord = document.getElementById("record");
 
-        const tamanoCuadro = 20;
-        const totalCuadros = canvas.width / tamanoCuadro;
+        const totalCuadros = 20;
+        let tamanoCuadro = 20;
 
         let serpiente = [];
         let comida = {};
@@ -173,10 +183,30 @@
         let puntaje = 0;
         let record = localStorage.getItem("snakeRecord") || 0;
         let juegoActivo = true;
-        let velocidad = 110;
+        let velocidad = 105;
         let intervaloJuego;
+        let cambioEnTurno = false; // Evita giros dobles accidentales en un mismo fotograma
 
         elementoRecord.textContent = record;
+
+        // Ajusta el tamaño del canvas dinámicamente al espacio disponible
+        function ajustarTamanoCanvas() {
+            const anchoDisp = areaCanvas.clientWidth;
+            const altoDisp = areaCanvas.clientHeight;
+            const ladoMinimo = Math.floor(Math.min(anchoDisp, altoDisp));
+            // Asegura que sea múltiplo exacto de totalCuadros para evitar líneas borrosas
+            const tamanoFinal = Math.floor(ladoMinimo / totalCuadros) * totalCuadros;
+
+            canvas.width = Math.max(tamanoFinal, 200);
+            canvas.height = Math.max(tamanoFinal, 200);
+            tamanoCuadro = canvas.width / totalCuadros;
+            dibujar();
+        }
+
+        function enfocarJuego() {
+            window.focus();
+            canvas.focus();
+        }
 
         function iniciarVariables() {
             serpiente = [
@@ -188,6 +218,7 @@
             dy = 0;
             puntaje = 0;
             juegoActivo = true;
+            cambioEnTurno = false;
             elementoPuntaje.textContent = puntaje;
             generarComida();
         }
@@ -209,6 +240,22 @@
             ctx.fillStyle = "#020617";
             ctx.fillRect(0, 0, canvas.width, canvas.height);
 
+            // Cuadrícula sutil de fondo
+            ctx.strokeStyle = "rgba(51, 65, 85, 0.25)";
+            ctx.lineWidth = 1;
+            for (let i = 1; i < totalCuadros; i++) {
+                ctx.beginPath();
+                ctx.moveTo(i * tamanoCuadro, 0);
+                ctx.lineTo(i * tamanoCuadro, canvas.height);
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.moveTo(0, i * tamanoCuadro);
+                ctx.lineTo(canvas.width, i * tamanoCuadro);
+                ctx.stroke();
+            }
+
+            // Comida
             ctx.fillStyle = "#f43f5e";
             ctx.beginPath();
             ctx.arc(
@@ -220,6 +267,7 @@
             );
             ctx.fill();
 
+            // Serpiente
             serpiente.forEach((parte, index) => {
                 ctx.fillStyle = index === 0 ? "#4ade80" : "#22c55e";
                 ctx.fillRect(
@@ -230,24 +278,26 @@
                 );
             });
 
+            // Pantalla de Game Over
             if (!juegoActivo) {
-                ctx.fillStyle = "rgba(15, 23, 42, 0.8)";
+                ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
                 ctx.fillRect(0, 0, canvas.width, canvas.height);
 
                 ctx.fillStyle = "#f8fafc";
-                ctx.font = "bold 28px sans-serif";
+                ctx.font = `bold ${Math.floor(canvas.width * 0.07)}px sans-serif`;
                 ctx.textAlign = "center";
                 ctx.fillText("¡Juego Terminado!", canvas.width / 2, canvas.height / 2 - 10);
 
                 ctx.fillStyle = "#94a3b8";
-                ctx.font = "16px sans-serif";
-                ctx.fillText("Presiona 'Reiniciar Juego'", canvas.width / 2, canvas.height / 2 + 25);
+                ctx.font = `${Math.floor(canvas.width * 0.04)}px sans-serif`;
+                ctx.fillText("Presiona Espacio o 'Reiniciar'", canvas.width / 2, canvas.height / 2 + 22);
             }
         }
 
         function actualizar() {
             if (!juegoActivo) return;
 
+            cambioEnTurno = false;
             const cabeza = { x: serpiente[0].x + dx, y: serpiente[0].y + dy };
 
             if (cabeza.x < 0 || cabeza.x >= totalCuadros || cabeza.y < 0 || cabeza.y >= totalCuadros) {
@@ -286,15 +336,20 @@
         }
 
         function cambiarDireccion(direccion) {
-            if (direccion === "ARRIBA" && dy !== 1) { dx = 0; dy = -1; }
-            if (direccion === "ABAJO" && dy !== -1) { dx = 0; dy = 1; }
-            if (direccion === "IZQUIERDA" && dx !== 1) { dx = -1; dy = 0; }
-            if (direccion === "DERECHA" && dx !== -1) { dx = 1; dy = 0; }
+            if (cambioEnTurno) return;
+            if (direccion === "ARRIBA" && dy !== 1) { dx = 0; dy = -1; cambioEnTurno = true; }
+            if (direccion === "ABAJO" && dy !== -1) { dx = 0; dy = 1; cambioEnTurno = true; }
+            if (direccion === "IZQUIERDA" && dx !== 1) { dx = -1; dy = 0; cambioEnTurno = true; }
+            if (direccion === "DERECHA" && dx !== -1) { dx = 1; dy = 0; cambioEnTurno = true; }
         }
 
-        document.addEventListener("keydown", (e) => {
-            if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.key)) {
+        window.addEventListener("keydown", (e) => {
+            if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " "].includes(e.key)) {
                 e.preventDefault();
+            }
+            if (!juegoActivo && (e.key === " " || e.key === "Enter")) {
+                reiniciarJuego();
+                return;
             }
             if (e.key === "ArrowUp" || e.key === "w" || e.key === "W") cambiarDireccion("ARRIBA");
             if (e.key === "ArrowDown" || e.key === "s" || e.key === "S") cambiarDireccion("ABAJO");
@@ -305,11 +360,16 @@
         function reiniciarJuego() {
             clearInterval(intervaloJuego);
             iniciarVariables();
-            dibujar();
+            ajustarTamanoCanvas();
+            enfocarJuego();
             intervaloJuego = setInterval(actualizar, velocidad);
         }
 
-        reiniciarJuego();
+        window.addEventListener("resize", ajustarTamanoCanvas);
+        window.addEventListener("load", () => {
+            reiniciarJuego();
+            enfocarJuego();
+        });
     </script>
 </body>
 </html>
