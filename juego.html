@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Snake HTML5 | Arcade</title>
+    <style>
+        :root {
+            --color-fondo: #0f172a;
+            --color-tarjeta: #1e293b;
+            --color-texto: #f8fafc;
+            --color-secundario: #94a3b8;
+            --color-acento: #38bdf8;
+            --color-juego: #22c55e;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--color-fondo);
+            color: var(--color-texto);
+            line-height: 1.6;
+        }
+
+        header {
+            background-color: rgba(15, 23, 42, 0.95);
+            padding: 1.2rem 2rem;
+            border-bottom: 1px solid #334155;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .volver {
+            color: var(--color-acento);
+            text-decoration: none;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .volver:hover {
+            text-decoration: underline;
+        }
+
+        main {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem;
+            text-align: center;
+        }
+
+        .contenedor-juego {
+            background-color: var(--color-tarjeta);
+            padding: 1.5rem;
+            border-radius: 12px;
+            border: 1px solid #334155;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+        }
+
+        .barra-info {
+            display: flex;
+            justify-content: space-between;
+            max-width: 400px;
+            margin: 0 auto 1rem;
+            font-size: 1.1rem;
+            font-weight: bold;
+        }
+
+        .puntaje { color: var(--color-juego); }
+
+        canvas {
+            background-color: #020617;
+            border: 2px solid var(--color-acento);
+            border-radius: 6px;
+            display: block;
+            margin: 0 auto;
+            max-width: 100%;
+        }
+
+        .boton {
+            background-color: var(--color-acento);
+            color: #0f172a;
+            padding: 0.6rem 1.4rem;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            margin-top: 1rem;
+        }
+
+        .boton:hover { opacity: 0.85; }
+
+        .controles-movil {
+            display: none;
+            margin-top: 1rem;
+            gap: 0.5rem;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .fila-botones { display: flex; gap: 0.5rem; }
+
+        .btn-dir {
+            background-color: #334155;
+            color: white;
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 8px;
+            font-size: 1.2rem;
+            cursor: pointer;
+        }
+
+        @media (max-width: 600px) {
+            .controles-movil { display: flex; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <!-- Enlace para volver a la página principal -->
+        <a href="index.html" class="volver">← Volver al inicio</a>
+        <span style="color: var(--color-secundario); font-size: 0.9rem;">Modo Arcade</span>
+    </header>
+
+    <main>
+        <h1 style="margin-bottom: 0.5rem;">Snake HTML5</h1>
+        <p style="color: var(--color-secundario); margin-bottom: 1.5rem;">Usa las flechas o WASD para moverte.</p>
+
+        <div class="contenedor-juego">
+            <div class="barra-info">
+                <span>Puntaje: <span id="puntaje" class="puntaje">0</span></span>
+                <span>Récord: <span id="record" style="color: var(--color-acento);">0</span></span>
+            </div>
+
+            <canvas id="juegoCanvas" width="400" height="400"></canvas>
+
+            <button class="boton" onclick="reiniciarJuego()">Reiniciar Juego</button>
+
+            <div class="controles-movil">
+                <button class="btn-dir" onclick="cambiarDireccion('ARRIBA')">▲</button>
+                <div class="fila-botones">
+                    <button class="btn-dir" onclick="cambiarDireccion('IZQUIERDA')">◄</button>
+                    <button class="btn-dir" onclick="cambiarDireccion('ABAJO')">▼</button>
+                    <button class="btn-dir" onclick="cambiarDireccion('DERECHA')">►</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const canvas = document.getElementById("juegoCanvas");
+        const ctx = canvas.getContext("2d");
+        const elementoPuntaje = document.getElementById("puntaje");
+        const elementoRecord = document.getElementById("record");
+
+        const tamanoCuadro = 20;
+        const totalCuadros = canvas.width / tamanoCuadro;
+
+        let serpiente = [];
+        let comida = {};
+        let dx = 0;
+        let dy = 0;
+        let puntaje = 0;
+        let record = localStorage.getItem("snakeRecord") || 0;
+        let juegoActivo = true;
+        let velocidad = 110;
+        let intervaloJuego;
+
+        elementoRecord.textContent = record;
+
+        function iniciarVariables() {
+            serpiente = [
+                { x: 10, y: 10 },
+                { x: 9, y: 10 },
+                { x: 8, y: 10 }
+            ];
+            dx = 1;
+            dy = 0;
+            puntaje = 0;
+            juegoActivo = true;
+            elementoPuntaje.textContent = puntaje;
+            generarComida();
+        }
+
+        function generarComida() {
+            comida = {
+                x: Math.floor(Math.random() * totalCuadros),
+                y: Math.floor(Math.random() * totalCuadros)
+            };
+            for (let parte of serpiente) {
+                if (parte.x === comida.x && parte.y === comida.y) {
+                    generarComida();
+                    break;
+                }
+            }
+        }
+
+        function dibujar() {
+            ctx.fillStyle = "#020617";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.fillStyle = "#f43f5e";
+            ctx.beginPath();
+            ctx.arc(
+                comida.x * tamanoCuadro + tamanoCuadro / 2,
+                comida.y * tamanoCuadro + tamanoCuadro / 2,
+                tamanoCuadro / 2.3,
+                0,
+                Math.PI * 2
+            );
+            ctx.fill();
+
+            serpiente.forEach((parte, index) => {
+                ctx.fillStyle = index === 0 ? "#4ade80" : "#22c55e";
+                ctx.fillRect(
+                    parte.x * tamanoCuadro + 1,
+                    parte.y * tamanoCuadro + 1,
+                    tamanoCuadro - 2,
+                    tamanoCuadro - 2
+                );
+            });
+
+            if (!juegoActivo) {
+                ctx.fillStyle = "rgba(15, 23, 42, 0.8)";
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                ctx.fillStyle = "#f8fafc";
+                ctx.font = "bold 28px sans-serif";
+                ctx.textAlign = "center";
+                ctx.fillText("¡Juego Terminado!", canvas.width / 2, canvas.height / 2 - 10);
+
+                ctx.fillStyle = "#94a3b8";
+                ctx.font = "16px sans-serif";
+                ctx.fillText("Presiona 'Reiniciar Juego'", canvas.width / 2, canvas.height / 2 + 25);
+            }
+        }
+
+        function actualizar() {
+            if (!juegoActivo) return;
+
+            const cabeza = { x: serpiente[0].x + dx, y: serpiente[0].y + dy };
+
+            if (cabeza.x < 0 || cabeza.x >= totalCuadros || cabeza.y < 0 || cabeza.y >= totalCuadros) {
+                terminarJuego();
+                return;
+            }
+
+            for (let parte of serpiente) {
+                if (cabeza.x === parte.x && cabeza.y === parte.y) {
+                    terminarJuego();
+                    return;
+                }
+            }
+
+            serpiente.unshift(cabeza);
+
+            if (cabeza.x === comida.x && cabeza.y === comida.y) {
+                puntaje += 10;
+                elementoPuntaje.textContent = puntaje;
+                if (puntaje > record) {
+                    record = puntaje;
+                    elementoRecord.textContent = record;
+                    localStorage.setItem("snakeRecord", record);
+                }
+                generarComida();
+            } else {
+                serpiente.pop();
+            }
+
+            dibujar();
+        }
+
+        function terminarJuego() {
+            juegoActivo = false;
+            dibujar();
+        }
+
+        function cambiarDireccion(direccion) {
+            if (direccion === "ARRIBA" && dy !== 1) { dx = 0; dy = -1; }
+            if (direccion === "ABAJO" && dy !== -1) { dx = 0; dy = 1; }
+            if (direccion === "IZQUIERDA" && dx !== 1) { dx = -1; dy = 0; }
+            if (direccion === "DERECHA" && dx !== -1) { dx = 1; dy = 0; }
+        }
+
+        document.addEventListener("keydown", (e) => {
+            if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.key)) {
+                e.preventDefault();
+            }
+            if (e.key === "ArrowUp" || e.key === "w" || e.key === "W") cambiarDireccion("ARRIBA");
+            if (e.key === "ArrowDown" || e.key === "s" || e.key === "S") cambiarDireccion("ABAJO");
+            if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") cambiarDireccion("IZQUIERDA");
+            if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") cambiarDireccion("DERECHA");
+        });
+
+        function reiniciarJuego() {
+            clearInterval(intervaloJuego);
+            iniciarVariables();
+            dibujar();
+            intervaloJuego = setInterval(actualizar, velocidad);
+        }
+
+        reiniciarJuego();
+    </script>
+</body>
+</html>
